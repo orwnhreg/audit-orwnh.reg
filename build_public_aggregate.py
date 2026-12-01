@@ -98,6 +98,19 @@ def compute(raw, today, previous=None, state=None):
               'types': [{'label': k, 'count': n} for k, n in
                         sorted(stats['types'].items(), key=lambda kv: (-kv[1], kv[0]))],
               'history_scope': 'แก้ไขแล้วจากเคสที่เคยแจ้งตั้งแต่ 9 ต.ค. 2569'}
+    # เดือนก่อนหน้า: Kit 1 ธ.ค. 69 — ต้นเดือนใหม่ยังไม่มีเคส แต่ต้องดูของเดือน พ.ย. ได้
+    _y, _mo = period.parse_month_key(mk)
+    _pm, _py = (_mo - 1, _y) if _mo > 1 else (12, _y - 1)
+    pmk = period.month_key(_py, _pm)
+    pstats = per_month.get(pmk)
+    if pstats and (pstats['finished'] or pstats['pending']):
+        presolved = sum(1 for case_id, month in observed.items()
+                        if month == pmk and case_id in labels_by_id and not labels_by_id[case_id])
+        public['previous'] = {'month': pmk, 'label': period.month_label(_py, _pm),
+                              'finished': pstats['finished'], 'pending': pstats['pending'],
+                              'resolved_observed': presolved, 'unfinished': pstats['unfinished'],
+                              'types': [{'label': k, 'count': n} for k, n in
+                                        sorted(pstats['types'].items(), key=lambda kv: (-kv[1], kv[0]))]}
     private_next = {'observed': observed, 'seeded': seeded}
     return public, private_next, rows
 
@@ -107,6 +120,17 @@ def render(summary, page):
     title = 'รายงานข้อมูลไม่ครบถ้วน' if page == 'index' else 'ภาพรวมทะเบียนผ่าตัด'
     lis = ''.join(f'<li><span>{esc(t["label"])}</span><strong>{t["count"]}</strong></li>'
                   for t in summary['types']) or '<li>ไม่พบรายการค้างในช่วงรายงาน</li>'
+    prev = summary.get('previous')
+    prev_block = ''
+    if prev:
+        plis = ''.join(f'<li><span>{esc(t["label"])}</span><strong>{t["count"]}</strong></li>'
+                       for t in prev['types']) or '<li>ไม่พบรายการค้าง</li>'
+        prev_block = (f'<section class="panel"><h2>เดือนก่อน · {esc(prev["label"])}</h2>'
+                      f'<div class="grid"><div class="card">เคสเสร็จแล้ว<strong>{prev["finished"]}</strong></div>'
+                      f'<div class="card">รอตรวจแก้<strong>{prev["pending"]}</strong></div>'
+                      f'<div class="card">แก้ไขแล้ว*<strong>{prev["resolved_observed"]}</strong></div>'
+                      f'<div class="card">ยังไม่ลงเวลาเสร็จ<strong>{prev["unfinished"]}</strong></div></div>'
+                      f'<ul style="margin-top:14px">{plis}</ul></section>')
     return f'''<!doctype html><html lang="th"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>{title} — OR Audit</title><style>
@@ -125,6 +149,7 @@ a{{color:#69dacc}}nav a{{text-decoration:none}}h1{{font-size:clamp(1.5rem,3vw,2r
 <div class="card">แก้ไขแล้ว*<strong>{summary['resolved_observed']}</strong></div>
 <div class="card">ยังไม่ลงเวลาเสร็จ<strong>{summary['unfinished']}</strong></div></section>
 <section class="panel"><h2>ประเภทข้อแจ้งเตือนปัจจุบัน</h2><ul>{lis}</ul></section>
+{prev_block}
 <p class="note muted">*{esc(summary['history_scope'])} ตัวเลขนี้หมายถึงเคสที่เคยมีข้อแจ้งเตือนและปัจจุบันไม่ติดเกณฑ์แล้ว ไม่ใช่เวลาที่เจ้าหน้าที่แก้ไขจริง ข้อมูลวันนี้ยังไม่นับจนกว่าจะสิ้นวัน</p>
 <p class="note">รายละเอียดเคสอยู่ใน <a href="https://docs.google.com/spreadsheets/d/1T57OJl3Pa2oSgCp1pms4IMlwQyu6qdIIihpqqjwFoCk/edit#gid=0">ทะเบียนผ่าตัด (ต้องมีสิทธิ์เข้าถึง)</a></p>
 </main></body></html>'''

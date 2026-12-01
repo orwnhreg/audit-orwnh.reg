@@ -1,5 +1,5 @@
 {
-  "as_of": "2026-12-01T10:00+07:00",
+  "as_of": "2026-12-01T10:14+07:00",
   "period": "ธ.ค. 2569 · ยังไม่มีข้อมูลสิ้นสุดวัน",
   "month": "2569-12",
   "finished": 0,
@@ -7,5 +7,47 @@
   "resolved_observed": 0,
   "unfinished": 0,
   "types": [],
-  "history_scope": "แก้ไขแล้วจากเคสที่เคยแจ้งตั้งแต่ 9 ต.ค. 2569"
+  "history_scope": "แก้ไขแล้วจากเคสที่เคยแจ้งตั้งแต่ 9 ต.ค. 2569",
+  "previous": {
+    "month": "2569-11",
+    "label": "พ.ย. 2569",
+    "finished": 538,
+    "pending": 13,
+    "resolved_observed": 44,
+    "unfinished": 0,
+    "types": [
+      {
+        "label": "ค่าหัตถการ",
+        "count": 5
+      },
+      {
+        "label": "เวลาซ้อนทับ",
+        "count": 4
+      },
+      {
+        "label": "ห้องผ่าตัดซ้ำกัน",
+        "count": 2
+      },
+      {
+        "label": "Circulating",
+        "count": 1
+      },
+      {
+        "label": "Scrub",
+        "count": 1
+      },
+      {
+        "label": "Scrub ทีมเวร",
+        "count": 1
+      },
+      {
+        "label": "อายุ",
+        "count": 1
+      },
+      {
+        "label": "เวลาผ่าตัดไม่สัมพันธ์กัน",
+        "count": 1
+      }
+    ]
+  }
 }
